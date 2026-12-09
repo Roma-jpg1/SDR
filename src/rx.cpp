@@ -18,6 +18,7 @@ int run_rx(const char *uri, SignalData &data) {
     data.sample_rate = sample_rate;
     int rx_freq = freq1;
     int tx_freq = freq2;
+    data.center_freq = rx_freq;
     const char *filename = "rxdata.pcm";
 
     SoapySDRDevice_setSampleRate(sdr, SOAPY_SDR_RX, 0, sample_rate);
@@ -77,6 +78,8 @@ int run_rx(const char *uri, SignalData &data) {
 
             matched_filter(rx_buffer, rx_filtered, (size_t)sr);
             size_t sym_count = mueller_muller(rx_filtered, (size_t)sr, rx_symbols, SPS);
+            double freq_offset=0.0;
+            freq_sync(rx_symbols, sym_count, &freq_offset);
             demodulate_bits(rx_symbols, rx_bits, sym_count, mode);
 
             if (buffers_read%10==0){
